@@ -4,9 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Gate;
 
-class PostController extends Controller
+class PostController extends Controller implements HasMiddleware
 {
+      public static function middleware() {
+         return [
+            new Middleware('auth:sanctum', except: ['index', 'show']),
+        ];
+    }
     /**
      * Display a listing of the resource.
      */
@@ -26,12 +34,9 @@ class PostController extends Controller
             'body' => 'required|string',
         ]);
 
-        Post::create($fields);
+        $post = $request->user()->posts()->create($fields);
 
-        return response()->json([
-            'message' => 'Post created successfully',
-            'data' => $fields,
-        ], 201);
+        return $post;
     }
 
     /**
@@ -47,7 +52,8 @@ class PostController extends Controller
      */
     public function update(Request $request, Post $post)
     {
-        //
+        Gate::authorize('modify', $post);
+
         $fields = $request->validate([
             'title' => 'required|string|max:255',
             'body' => 'required|string',
@@ -66,6 +72,8 @@ class PostController extends Controller
      */
     public function destroy(Post $post)
     {
+        Gate::authorize('modify', $post);
+        
         $post->delete();
 
         return response()->json([

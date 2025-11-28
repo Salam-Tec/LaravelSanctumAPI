@@ -14,4 +14,10 @@ class Post extends Model
         'title',
         'body',
     ];
+
+    // Add any relationships or methods as needed
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    } 
 }
